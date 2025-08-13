@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Book Hive Library</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom styles for the registration page */
+        :root {
+            --primary-color: #FBB412; /* Matches homepage secondary */
+            --secondary-color: #2c3e50; /* Matches homepage primary */
+            --dark-color: #2A2D34;
+            --light-color: #F7F7F7;
+            --accent-color: #FF6B6B;
+            --success-color: #4CAF50;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--dark-color);
+            margin: 0;
+            padding: 20px; /* Add some padding for smaller screens */
+        }
+
+        .registration-container {
+            background-color: white;
+            border-radius: 10px;
+            width: 100%; /* Make it full width on small screens */
+            max-width: 500px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            animation: fadeInScale 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.8rem;
+            color: var(--dark-color);
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--secondary-color);
+        }
+
+        .form-control {
+            border-radius: 8px;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(251, 180, 18, 0.25); /* Primary color with transparency */
+            outline: none;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-eye {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #777;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-eye:hover {
+            color: var(--secondary-color);
+        }
+
+        .btn-register {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 1rem;
+        }
+
+        .btn-register:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .text-center a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .text-center a:hover {
+            color: var(--secondary-color);
+        }
+
+        .alert {
+            margin-top: 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none; /* Hidden by default */
+        }
+
+        /* Styles for terms and conditions checkbox */
+        .terms-checkbox {
+            display: flex;
+            align-items: center;
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center; /* Center the checkbox and text */
+        }
+
+        .terms-checkbox input[type="checkbox"] {
+            margin-right: 0.5rem;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color); /* Style the checkbox itself */
+            cursor: pointer;
+        }
+
+        .terms-checkbox label {
+            font-size: 0.95rem;
+            color: var(--dark-color);
+            margin-bottom: 0; /* Remove default label margin */
+            cursor: pointer;
+        }
+
+        .terms-checkbox a {
+            color: var(--primary-color);
+            text-decoration: underline;
+            font-weight: 600;
+            margin-left: 0.3rem;
+        }
+
+        /* Social Login Styles */
+        .social-login {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+
+        .social-login p {
+            margin-bottom: 1.5rem;
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            min-width: 150px; /* Ensure buttons have a minimum width */
+        }
+
+        .social-btn img {
+            width: 24px; /* Adjust icon size */
+            height: 24px;
+            margin-right: 0.75rem;
+        }
+
+        .social-btn.google {
+            background-color: #DB4437; /* Google Red */
+            color: white;
+        }
+        .social-btn.google:hover {
+            background-color: #C23321;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .social-btn.facebook {
+            background-color: #4267B2; /* Facebook Blue */
+            color: white;
+        }
+        .social-btn.facebook:hover {
+            background-color: #365899;
+            transform: translateY(-2px);
+            box-shadow: 0 44px 12px rgba(0,0,0,0.2);
+        }
+
+        .social-btn.linkedin {
+            background-color: #0A66C2; /* LinkedIn Blue */
+            color: white;
+        }
+        .social-btn.linkedin:hover {
+            background-color: #004182;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Responsive adjustments for social buttons */
+        @media (max-width: 480px) {
+            .social-buttons {
+                flex-direction: column; /* Stack buttons vertically */
+                align-items: center;
+            }
+            .social-btn {
+                width: 80%; /* Make buttons wider when stacked */
+            }
+        }
+
+        /* CAPTCHA Styles */
+        #captcha-question {
+            background-color: #f0f0f0;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            min-width: 150px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            user-select: none; /* Prevent text selection */
+            -webkit-user-select: none; /* Add webkit prefix for Safari compatibility */
+        }
+        #refresh-captcha {
+            margin-left: 10px;
+            border-radius: 50%; /* Make it round */
+            width: 38px; /* Fixed width for round button */
+            height: 38px; /* Fixed height for round button */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #captcha-error {
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <div class="logo">
+            <i class="fas fa-book-reader"></i>
+            <h1>Book Hive Library</h1>
+        </div>
+        
+        <h2>Create Your Account</h2>
+        
+        <form id="registration-form">
+            <div class="mb-3 form-group">
+                <label for="fullName" class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="fullName" placeholder="Enter your full name" required>
+            </div>
+            
+            <div class="mb-3 form-group">
+                <label for="email" class="form-label">Email address</label>
+                <input type="email" class="form-control" id="email" placeholder="name@example.com" required>
+            </div>
+
+            <div class="mb-3 form-group">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="phone" placeholder="e.g., +233241234567" required>
+            </div>
+            
+            <div class="mb-3 form-group">
+                <label for="password" class="form-label">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" class="form-control" id="password" placeholder="Create a password" required>
+                    <i class="fas fa-eye toggle-eye" id="togglePassword"></i>
+                </div>
+            </div>
+
+            <div class="mb-3 form-group">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <div class="password-wrapper">
+                    <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm your password" required>
+                    <i class="fas fa-eye toggle-eye" id="toggleConfirmPassword"></i>
+                </div>
+            </div>
+
+            <!-- CAPTCHA Section -->
+            <div class="mb-3 form-group" id="captcha-container">
+                <label for="captchaInput" class="form-label">Security Check:</label>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span id="captcha-question" class="fw-bold fs-5"></span>
+                    <button type="button" id="refresh-captcha" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <input type="text" class="form-control mt-2" id="captchaInput" placeholder="Enter your answer" required>
+                <div id="captcha-error" class="text-danger mt-1" style="display: none;"></div>
+            </div>
+
+            <div class="terms-checkbox">
+                <input type="checkbox" id="agreeTerms" required>
+                <label for="agreeTerms">I agree to the <a href="terms-and-conditions.html" target="_blank">Terms and Conditions</a></label>
+            </div>
+            
+            <button type="submit" class="btn btn-register">Register Account</button>
+            
+            <div id="message" class="alert mt-4" role="alert">
+                <!-- Messages will be displayed here -->
+            </div>
+        </form>
+
+        <div class="social-login">
+            <p>Or register with:</p>
+            <div class="social-buttons">
+                <a href="#" class="social-btn google" aria-label="Register with Google">
+                    <img src="https://placehold.co/24x24/ffffff/000000?text=G" alt="Google Icon" role="presentation">
+                    Google
+                </a>
+                <a href="#" class="social-btn facebook" aria-label="Register with Facebook">
+                    <img src="https://placehold.co/24x24/ffffff/000000?text=f" alt="Facebook Icon" role="presentation">
+                    Facebook
+                </a>
+                <a href="#" class="social-btn linkedin" aria-label="Register with LinkedIn">
+                    <img src="https://placehold.co/24x24/ffffff/000000?text=in" alt="LinkedIn Icon" role="presentation">
+                    LinkedIn
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registrationForm = document.getElementById('registration-form');
+            const togglePassword = document.getElementById('togglePassword');
+            const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const agreeTermsCheckbox = document.getElementById('agreeTerms');
+            const messageDiv = document.getElementById('message');
+
+            const captchaQuestionSpan = document.getElementById('captcha-question');
+            const captchaInput = document.getElementById('captchaInput');
+            const refreshCaptchaBtn = document.getElementById('refresh-captcha');
+            const captchaErrorDiv = document.getElementById('captcha-error');
+
+            let currentCaptchaAnswer = 0; // Store the correct CAPTCHA answer
+
+            // Function to generate a simple math CAPTCHA
+            function generateCaptcha() {
+                const num1 = Math.floor(Math.random() * 10) + 1; // Numbers between 1 and 10
+                const num2 = Math.floor(Math.random() * 10) + 1;
+                const operator = Math.random() > 0.5 ? '+' : '-'; // Randomly choose + or -
+                let question = '';
+                let answer = 0;
+
+                if (operator === '+') {
+                    question = `${num1} + ${num2} = ?`;
+                    answer = num1 + num2;
+                } else {
+                    // Ensure positive result for subtraction to keep it simple
+                    if (num1 < num2) {
+                        question = `${num2} - ${num1} = ?`;
+                        answer = num2 - num1;
+                    } else {
+                        question = `${num1} - ${num2} = ?`;
+                        answer = num1 - num2;
+                    }
+                }
+                captchaQuestionSpan.textContent = question;
+                currentCaptchaAnswer = answer;
+                captchaInput.value = ''; // Clear previous user input
+                captchaErrorDiv.style.display = 'none'; // Hide any previous error message
+            }
+
+            // Call generateCaptcha on page load to display initial CAPTCHA
+            generateCaptcha();
+
+            // Event listener for refresh CAPTCHA button
+            refreshCaptchaBtn.addEventListener('click', generateCaptcha);
+
+            // Function to toggle password visibility
+            function setupPasswordToggle(toggleBtn, passwordField) {
+                toggleBtn.addEventListener('click', function() {
+                    const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordField.setAttribute('type', type);
+                    this.classList.toggle('fa-eye-slash');
+                });
+            }
+
+            setupPasswordToggle(togglePassword, passwordInput);
+            setupPasswordToggle(toggleConfirmPassword, confirmPasswordInput);
+
+            // Function to display messages
+            function displayMessage(msg, type) {
+                messageDiv.textContent = msg;
+                messageDiv.className = `alert mt-4 alert-${type}`; // Bootstrap alert classes
+                messageDiv.style.display = 'block';
+            }
+
+            // Handle registration form submission
+            registrationForm.addEventListener('submit', async function(e) {
+                e.preventDefault(); // Prevent default form submission
+
+                const fullName = document.getElementById('fullName').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const phone = document.getElementById('phone').value.trim(); // Get phone number
+                const password = passwordInput.value;
+                const confirmPassword = confirmPasswordInput.value;
+                const userCaptchaAnswer = parseInt(captchaInput.value.trim()); // Get user's CAPTCHA answer
+
+                // Basic client-side validation
+                if (!fullName || !email || !phone || !password || !confirmPassword) { // Added phone to required fields
+                    displayMessage('All fields are required.', 'warning');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    displayMessage('Password must be at least 6 characters long.', 'warning');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    displayMessage('Passwords do not match.', 'danger');
+                    return;
+                }
+
+                // CAPTCHA validation
+                if (isNaN(userCaptchaAnswer) || userCaptchaAnswer !== currentCaptchaAnswer) {
+                    captchaErrorDiv.textContent = 'Incorrect security answer. Please try again.';
+                    captchaErrorDiv.style.display = 'block';
+                    generateCaptcha(); // Generate new CAPTCHA on failure
+                    return; // Stop form submission
+                } else {
+                    captchaErrorDiv.style.display = 'none'; // Hide error if correct
+                }
+
+                // Check if terms and conditions are agreed
+                if (!agreeTermsCheckbox.checked) {
+                    displayMessage('You must agree to the Terms and Conditions.', 'warning');
+                    return;
+                }
+
+                try {
+                    const response = await fetch('http://127.0.0.1:5000/register', { // Link to your Python backend
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            full_name: fullName,
+                            email: email,
+                            phone: phone, // Include phone number in the request body
+                            password: password
+                        }),
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        // Updated message: displays ID on page, no mention of email sending
+                        displayMessage(`Registration successful! Your Member ID is: ${result.member_id}.`, 'success');
+                        registrationForm.reset(); // Clear the form
+                        generateCaptcha(); // Generate a new CAPTCHA for next registration
+                    } else {
+                        displayMessage(result.message || 'Registration failed. Please try again.', 'danger');
+                        generateCaptcha(); // Generate new CAPTCHA on registration failure
+                    }
+                } catch (error) {
+                    console.error('Error during registration:', error);
+                    displayMessage('Network error. Please try again later.', 'danger');
+                    generateCaptcha(); // Generate new CAPTCHA on network error
+                }
+            });
+        });
+    </script>
+</body>
+</html>

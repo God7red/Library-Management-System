@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- jsPDF AutoTable plugin for tabular PDF reports -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <!-- SheetJS for Excel (XLSX/CSV) generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+    /* base styles */
+    :root {
+        --primary-color: #FFB412; /* Primary color as requested */
+        --secondary-color: #3A2A99;
+        --accent-color: #FF4754;
+        --success-color: #FFB412; /* Changed from #4CAF50 to #FFB412 */
+        --warning-color: #FFC107;
+        --light-color: #50C9CE;
+        --dark-color: #2C3E50;
+        --gray-color: #95A5A6;
+        --light-gray: #ECF0F1;
+        --white-color: #FFFFFF;
+        --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --border-radius: 8px;
+        --sidebar-width: 250px;
+        --sidebar-collapsed: 70px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background-color: #F5F7FA;
+        color: var(--dark-color);
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    .container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+
+    /* ========== HEADER/SIDEBAR ========== */
+    .header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white-color);
+        padding: 1.5rem;
+        width: var(--sidebar-width);
+        min-height: 100vh;
+        position: fixed;
+        transition: var(--transition);
+        box-shadow: var(--shadow-md);
+        z-index: 100;
+    }
+
+    .header > div {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .header i {
+        font-size: 1.8rem;
+        margin-right: 0.8rem;
+        color: var(--white-color);
+    }
+
+    .header h1 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* ========== NAVIGATION ========== */
+    .navbar ul {
+        list-style: none;
+    }
+
+    .navbar li {
+        margin-bottom: 0.8rem;
+    }
+
+    .navbar a {
+        display: flex;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        padding: 0.8rem 1rem;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+    }
+
+    .navbar a:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: var(--white-color);
+    }
+
+    .navbar a.active {
+        background-color: var(--light-color);
+        color: var(--white-color);
+        font-weight: 500;
+    }
+
+    .navbar i {
+        font-size: 1.1rem;
+        margin-right: 0.8rem;
+        color: inherit;
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 2rem;
+        width: calc(100% - var(--sidebar-width));
+        transition: var(--transition);
+    }
+
+    .content-section {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== TYPOGRAPHY ========== */
+    h2 {
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        color: var(--dark-color);
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    h3 {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        color: var(--dark-color);
+        font-weight: 500;
+    }
+
+    /* ========== DASHBOARD STYLES ========== */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background-color: var(--white-color);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        transition: var(--transition);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-icon {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.5rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .stat-info h3 {
+        font-size: 1rem;
+        color: var(--gray-color);
+        margin-bottom: 0.3rem;
+        font-weight: 400;
+    }
+
+    .stat-info p {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary-color);
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .recent-activity, .quick-actions {
+        background-color: var(--white-color);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .recent-activity h3, .quick-actions h3 {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .recent-activity h3 i {
+        color: var(--primary-color);
+    }
+
+    #activity-list {
+        list-style: none;
+    }
+
+    #activity-list li {
+        padding: 0.8rem 0;
+        border-bottom: 1px solid var(--light-gray);
+        display: flex;
+        align-items: center;
+        transition: var(--transition);
+    }
+
+    #activity-list li:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    #activity-list li:last-child {
+        border-bottom: none;
+    }
+
+    #activity-list i {
+        margin-right: 1rem;
+        color: var(--primary-color);
+        font-size: 1.2rem;
+        min-width: 24px;
+    }
+
+    #activity-list span {
+        flex: 1;
+    }
+
+    #activity-list small {
+        color: var(--gray-color);
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    /* Chart Styles - Removed as charts are removed */
+
+
+    /* ========== BUTTONS ========== */
+    .actions-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-btn {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        border: none;
+        padding: 0.8rem 1rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        font-weight: 500;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .action-btn:hover {
+        background-color: var(--secondary-color);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .action-btn i {
+        margin-right: 0.5rem;
+    }
+
+    /* ========== SECTION HEADER ========== */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .search-bar input {
+        padding: 0.6rem 1rem;
+        border: 1px solid #DDD;
+        border-radius: var(--border-radius);
+        min-width: 250px;
+        transition: var(--transition);
+    }
+
+    .search-bar input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(255, 180, 18, 0.2); /* Adjusted shadow color */
+    }
+
+    .search-bar button {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        border: none;
+        padding: 0.6rem 1rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .search-bar button:hover {
+        background-color: var(--secondary-color);
+    }
+
+    /* Styles for the "Add New" buttons that link to registration.html */
+    #add-new-member-btn, #add-member-btn { /* Both buttons will now link to registration */
+        background-color: var(--success-color);
+        color: var(--white-color);
+        border: none;
+        padding: 0.6rem 1rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: var(--transition);
+        font-weight: 500;
+        text-decoration: none; /* Ensure it looks like a button but acts as a link */
+        justify-content: center; /* Center content for smaller buttons */
+    }
+
+    #add-new-book-btn, #issue-book-transaction-btn, .generate-report-btn { /* Other "Add New" buttons and new report buttons */
+        background-color: var(--success-color);
+        color: var(--white-color);
+        border: none;
+        padding: 0.6rem 1rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: var(--transition);
+        font-weight: 500;
+    }
+
+    #add-new-book-btn:hover, #add-new-member-btn:hover, #issue-book-transaction-btn:hover, #add-member-btn:hover, .generate-report-btn:hover {
+        background-color: #E6A300; /* Darker shade of #FFB412 for hover */
+    }
+
+    /* ========== FILTERS ========== */
+    .filter-options {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-options select, .filter-options input[type="date"] {
+        padding: 0.5rem;
+        border: 1px solid #DDD;
+        border-radius: var(--border-radius);
+        background-color: var(--white-color);
+        transition: var(--transition);
+    }
+
+    .filter-options select:focus, .filter-options input[type="date"]:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(255, 180, 18, 0.2); /* Adjusted shadow color */
+    }
+
+    /*Tables*/
+    .table-container {
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        background-color: var(--white-color);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--light-gray);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+
+    th, td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--light-gray);
+    }
+
+    th {
+        background-color: var(--secondary-color);
+        color: var(--white-color);
+        font-weight: 500;
+        position: sticky;
+        top: 0;
+    }
+
+    tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    .status {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        display: inline-block;
+        min-width: 100px;
+        text-align: center;
+    }
+
+    .status.available {
+        background-color: rgba(255, 180, 18, 0.15); /* Changed from green rgba to #FFB412 rgba */
+        color: var(--success-color);
+    }
+
+    .status.borrowed {
+        background-color: rgba(52, 152, 219, 0.15);
+        color: var(--primary-color);
+    }
+
+    .status.overdue {
+        background-color: rgba(255, 71, 84, 0.15);
+        color: var(--accent-color);
+    }
+
+    .status.returned {
+        background-color: rgba(149, 165, 166, 0.15);
+        color: var(--gray-color);
+    }
+
+    .action-icon {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 50%;
+        transition: var(--transition);
+        color: var(--gray-color);
+        font-size: 1rem;
+        margin: 0 0.2rem;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-icon:hover {
+        background-color: var(--light-gray);
+    }
+
+    .edit-btn:hover {
+        color: var(--primary-color);
+    }
+
+    .delete-btn:hover {
+        color: var(--accent-color);
+    }
+
+    .return-btn:hover {
+        color: var(--success-color);
+    }
+
+    .renew-btn:hover {
+        color: var(--warning-color);
+    }
+
+    .pay-btn:hover {
+        color: var(--success-color);
+    }
+
+    .view-btn:hover {
+        color: var(--primary-color);
+    }
+
+    /* ========== PAGINATION ========== */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .page-btn {
+        background-color: var(--white-color);
+        border: 1px solid #DDD;
+        color: var(--secondary-color);
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .page-btn:hover:not(:disabled) {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        border-color: var(--primary-color);
+    }
+
+    .page-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .page-number {
+        font-weight: 500;
+        color: var(--secondary-color);
+        margin: 0 1rem;
+    }
+
+    /*Modal*/
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+        background-color: var(--white-color);
+        border-radius: var(--border-radius);
+        width: 100%;
+        max-width: 500px;
+        padding: 2rem;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .close-modal {
+        position: absolute;
+        top: 1rem;
+        right: 1.5rem;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--gray-color);
+        transition: var(--transition);
+        background: none;
+        border: none;
+    }
+
+    .close-modal:hover {
+        color: var(--accent-color);
+        transform: rotate(90deg);
+    }
+
+    .modal h2 {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .modal h2 i {
+        color: var(--primary-color);
+    }
+
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-color);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.8rem;
+        border: 1px solid #DDD;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+        font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(255, 180, 18, 0.2); /* Adjusted shadow color */
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .cancel-btn {
+        background-color: var(--gray-color);
+        color: var(--white-color);
+        border: none;
+        padding: 0.8rem 1.5rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+        font-weight: 500;
+    }
+
+    .cancel-btn:hover {
+        background-color: #7F8C8D;
+    }
+
+    .submit-btn {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        border: none;
+        padding: 0.8rem 1.5rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+        font-weight: 500;
+    }
+
+    .submit-btn:hover {
+        background-color: var(--secondary-color);
+    }
+
+    /* Report Modal Specific Styles */
+    .report-content p {
+        margin-bottom: 0.8rem;
+        font-size: 1.1rem;
+    }
+    .report-content strong {
+        color: var(--secondary-color);
+    }
+
+    .report-download-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .report-download-buttons button {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        border: none;
+        padding: 0.8rem 1.2rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .report-download-buttons button:hover {
+        background-color: var(--secondary-color);
+    }
+
+    /* Announcement Modal Specific Styles */
+    #announcement-modal .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    #announcement-modal .form-group input[type="checkbox"] {
+        width: auto;
+        margin-right: 0.5rem;
+    }
+
+    #announcement-list {
+        list-style: none;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--light-gray);
+    }
+
+    #announcement-list li {
+        background-color: var(--light-gray);
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 0.8rem;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+    }
+
+    #announcement-list li strong {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--secondary-color);
+    }
+
+    #announcement-list li small {
+        display: block;
+        text-align: right;
+        color: var(--gray-color);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+
+    /* RESPONSIVE STYLES*/
+    @media (max-width: 1200px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .header {
+            width: var(--sidebar-collapsed);
+            padding: 1rem 0.5rem;
+        }
+        
+        .header h1, .navbar span {
+            display: none;
+        }
+        
+        .header > div {
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .navbar a {
+            justify-content: center;
+            padding: 0.8rem 0;
+        }
+        
+        .navbar i {
+            font-size: 1.3rem;
+            margin-right: 0;
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-collapsed);
+            width: calc(100% - var(--sidebar-collapsed));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .search-bar {
+            width: 100%;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            min-width: auto;
+        }
+
+        .stats-container {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* Charts container is removed, so no need for this media query */
+    }
+
+    @media (max-width: 576px) {
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .actions-buttons {
+            grid-template-columns: 1fr;
+        }
+        
+        .modal-content {
+            padding: 1.5rem;
+            margin: 0 1rem;
+        }
+
+        .main-content {
+            padding: 1.5rem 1rem;
+        }
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <header class="header">
+            <div>
+                <i class="fas fa-book-open"></i>
+                <h1>Library <br>Management <br>System</h1>
+            </div>
+            <nav class="navbar">
+                <ul>
+                    <li><a href="#" class="active" data-section="dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+                    <li><a href="#" data-section="books"><i class="fas fa-book"></i> <span>Books</span></a></li>
+                    <li><a href="#" data-section="members"><i class="fas fa-users"></i> <span>Members</span></a></li>
+                    <li><a href="#" data-section="transactions"><i class="fas fa-exchange-alt"></i> <span>Transactions</span></a></li>
+                    <li><a href="index.html" data-section="logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <h2><i class="fa-solid fa-user-tie"></i> Admin Dashboard</h2>
+                
+                <!-- Stats Cards -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Books</h3>
+                            <p id="total-books">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Members</h3>
+                            <p id="total-members">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book-reader"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Borrowed Books</h3>
+                            <p id="borrowed-books">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Overdue Books</h3>
+                            <p id="overdue-books">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <div class="recent-activity">
+                        <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                        <ul id="activity-list">
+                            <!-- Activities will be dynamically added here -->
+                        </ul>
+                    </div>
+                    <div class="quick-actions">
+                        <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                        <div class="actions-buttons">
+                            <button class="action-btn" id="add-book-btn">
+                                <i class="fas fa-plus"></i> Add Book
+                            </button>
+                            <!-- Changed to link to registration.html -->
+                            <a href="registration.html" class="action-btn" id="add-member-btn">
+                                <i class="fas fa-user-plus"></i> Add Member
+                            </a>
+                            <button class="action-btn" id="issue-book-btn">
+                                <i class="fas fa-hand-holding"></i> Issue Book
+                            </button>
+                            <button class="action-btn" id="announcements-btn">
+                                <i class="fas fa-bullhorn"></i> Announcements
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section - REMOVED -->
+
+            </section>
+
+            <!-- Books Section -->
+            <section id="books" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-book"></i> Book Management</h2>
+                    <div class="search-bar">
+                        <input type="text" id="book-search" placeholder="Search books...">
+                        <button id="search-book-btn"><i class="fas fa-search"></i></button>
+                        <button id="add-new-book-btn"><i class="fas fa-plus"></i> Add New Book</button>
+                    </div>
+                </div>
+                <div class="filter-options">
+                    <select id="book-filter">
+                        <option value="all">All Books</option>
+                        <option value="available">Available</option>
+                        <option value="borrowed">Borrowed</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table id="books-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>ISBN</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Books will be dynamically loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                    <span class="page-number">1</span>
+                    <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+             </section>
+
+             <!-- Members Section -->
+             <section id="members" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> Member Management</h2>
+                    <div class="search-bar">
+                        <input type="text" id="member-search" placeholder="Search members...">
+                        <button id="search-member-btn"><i class="fas fa-search"></i></button>
+                        <!-- Changed to link to registration.html -->
+                        <a href="registration.html" class="action-btn" id="add-new-member-btn">
+                            <i class="fas fa-user-plus"></i> Add New Member
+                        </a>
+                        <button id="generate-members-report-btn" class="generate-report-btn"><i class="fas fa-chart-bar"></i> Generate Report</button>
+                    </div>
+                </div>
+                <div class="filter-options">
+                    <select id="member-filter">
+                        <option value="all">All Members</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="overdue">With Overdue Books</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table id="members-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Membership</th>
+                                <th>Borrowed</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Members will be dynamically loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                    <span class="page-number">1</span>
+                    <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+             </section>
+
+             <!-- Transactions Section -->
+            <section id="transactions" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-exchange-alt"></i> Transaction Management</h2>
+                    <div class="search-bar">
+                        <input type="text" id="transaction-search" placeholder="Search transactions...">
+                        <button id="search-transaction-btn"><i class="fas fa-search"></i></button>
+                        <button id="issue-book-transaction-btn"><i class="fas fa-plus"></i> Issue Book</button>
+                        <button id="generate-transactions-report-btn" class="generate-report-btn"><i class="fas fa-chart-bar"></i> Generate Report</button>
+                    </div>
+                </div>
+                <div class="filter-options">
+                    <select id="transaction-filter">
+                        <option value="all">All Transactions</option>
+                        <option value="active">Active Loans</option>
+                        <option value="overdue">Overdue Loans</option>
+                        <option value="returned">Returned</option>
+                    </select>
+                    <input type="date" id="transaction-date-filter">
+                </div>
+                <div class="table-container">
+                    <table id="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Book</th>
+                                <th>Member</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                                <th>Fine</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Transactions will be dynamically loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                    <span class="page-number">1</span>
+                    <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </section>
+
+            <!-- ========== MODALS (Issue Book and Dynamic Edit Modals remain) ========== -->
+            <!-- Add Book Modal -->
+            <div id="add-book-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2><i class="fas fa-book"></i> Add New Book</h2>
+                    <form id="add-book-form">
+                        <div class="form-group">
+                            <label for="book-title">Title</label>
+                            <input type="text" id="book-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-author">Author</label>
+                            <input type="text" id="book-author" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-isbn">ISBN</label>
+                            <input type="text" id="book-isbn" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-category">Category</label>
+                            <select id="book-category" required>
+                                <option value="">Select Category</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Non-Fiction">Non-Fiction</option>
+                                <option value="Science">Science</option>
+                                <option value="History">History</option>
+                                <option value="Mystery & Thriller">Mystery & Thriller</option>
+                                <option value="Fantasy">Fantasy</option>
+                                <option value="Biography & Memoir">Biography & Memoir</option>
+                                <option value="Manga">Manga</option>
+                                <option value="Young Adult">Young Adult</option>
+                                <option value="Children's Books">Children's Books</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-publisher">Publisher</label>
+                            <input type="text" id="book-publisher">
+                        </div>
+                        <div class="form-group">
+                            <label for="book-year">Publication Year</label>
+                            <input type="number" id="book-year" min="1900" max="2024">
+                        </div>
+                        <div class="form-group">
+                            <label for="book-copies">Number of Copies</label>
+                            <input type="number" id="book-copies" min="1" value="1">
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn">Cancel</button>
+                            <button type="submit" class="submit-btn">Add Book</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Issue Book Modal -->
+            <div id="issue-book-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2><i class="fas fa-hand-holding"></i> Issue Book</h2>
+                    <form id="issue-book-form">
+                        <div class="form-group">
+                            <label for="issue-book">Select Book</label>
+                            <select id="issue-book" required>
+                                <option value="">Select Book</option>
+                                <!-- Books will be dynamically loaded here -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="issue-member">Select Member</label>
+                            <select id="issue-member" required>
+                                <option value="">Select Member</option>
+                                <!-- Members will be dynamically loaded here -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="issue-date">Issue Date</label>
+                            <input type="date" id="issue-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="due-date">Due Date</label>
+                            <input type="date" id="due-date" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn">Cancel</button>
+                            <button type="submit" class="submit-btn">Issue Book</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Announcements Modal -->
+            <div id="announcement-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2><i class="fas fa-bullhorn"></i> Announcements</h2>
+                    <form id="announcement-form">
+                        <div class="form-group">
+                            <label for="announcement-message">Announcement Message</label>
+                            <textarea id="announcement-message" placeholder="Type your announcement here..." rows="5" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <input type="checkbox" id="send-sms-checkbox">
+                            <label for="send-sms-checkbox">Send SMS to all members (requires backend SMS gateway setup)</label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn">Cancel</button>
+                            <button type="submit" class="submit-btn">Send Announcement</button>
+                        </div>
+                    </form>
+                    
+                    <h3>Past Announcements</h3>
+                    <ul id="announcement-list">
+                        <!-- Past announcements will be dynamically loaded here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Dynamic Modal for Edit/Reports/Confirmations -->
+            <div id="dynamic-modal" class="modal">
+                <!-- Content will be injected here by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+    // IMPORTANT: Ensure your Python Flask backend (library.py) is running
+    // before you open this HTML file in your browser.
+    // To start the backend, open your terminal, navigate to your project folder,
+    // and run: python library.py
+    const API_BASE_URL = 'http://127.0.0.1:5000'; // Your Flask backend URL
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- Authentication Check (Preventing back button access after logout) ---
+        if (sessionStorage.getItem('adminAuthenticated') !== 'true') {
+            // Use replace to prevent going back to admin dashboard via browser history
+            window.location.replace('index.html'); 
+            return; // Stop further execution of this script
+        }
+
+        // --- DOM Elements ---
+        const navLinks = document.querySelectorAll('.navbar a');
+        const contentSections = document.querySelectorAll('.content-section');
+        const activityList = document.getElementById('activity-list');
+
+        const modals = {
+            'add-book': {
+                modal: document.getElementById('add-book-modal'),
+                closeBtn: document.querySelector('#add-book-modal .close-modal'),
+                cancelBtn: document.querySelector('#add-book-modal .cancel-btn'),
+                form: document.getElementById('add-book-form')
+            },
+            'issue-book': {
+                modal: document.getElementById('issue-book-modal'),
+                closeBtn: document.querySelector('#issue-book-modal .close-modal'),
+                cancelBtn: document.querySelector('#issue-book-modal .cancel-btn'),
+                form: document.getElementById('issue-book-form')
+            },
+            'announcement': {
+                modal: document.getElementById('announcement-modal'),
+                closeBtn: document.querySelector('#announcement-modal .close-modal'),
+                cancelBtn: document.querySelector('#announcement-modal .cancel-btn'),
+                form: document.getElementById('announcement-form')
+            }
+        };
+
+        // Get all relevant buttons
+        const addBookQuickActionButton = document.getElementById('add-book-btn'); // Renamed from add-bool-btn
+        const addNewBookButton = document.getElementById('add-new-book-btn');
+        const issueBookQuickActionButton = document.getElementById('issue-book-btn'); // The button in Quick Actions
+        const issueBookTransactionButton = document.getElementById('issue-book-transaction-btn'); // The button in Transactions section
+        const generateMembersReportBtn = document.getElementById('generate-members-report-btn');
+        const generateTransactionsReportBtn = document.getElementById('generate-transactions-report-btn');
+        const announcementsBtn = document.getElementById('announcements-btn');
+
+
+        // --- Utility Functions ---
+
+        /**
+         * Fetches data from the API.
+         * @param {string} endpoint - The API endpoint (e.g., '/books').
+         * @returns {Promise<Array>} - A promise that resolves to an array of data.
+         */
+        async function fetchData(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`);
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: 'No JSON response' }));
+                    console.error(`API Error fetching ${endpoint}:`, errorData);
+                    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                console.log(`Fetched ${endpoint}:`, data); // Log fetched data
+                return data;
+            } catch (error) {
+                console.error(`Error fetching ${endpoint}:`, error.message, error.stack);
+                return []; // Return empty array on error
+            }
+        }
+
+        /**
+         * Sends data to the API (POST, PUT, DELETE).
+         * @param {string} endpoint - The API endpoint.
+         * @param {string} method - HTTP method (POST, PUT, DELETE).
+         * @param {Object} [data=null] - Data to send in the request body.
+         * @returns {Promise<Object>} - A promise that resolves to the API response.
+         */
+        async function sendData(endpoint, method, data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: data ? JSON.stringify(data) : null,
+                };
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+                const result = await response.json().catch(() => ({ message: 'No JSON response' }));
+                if (!response.ok) {
+                    console.error(`API Error with ${method} ${endpoint}:`, result);
+                    throw new Error(result.message || `HTTP error! status: ${response.status}`);
+                }
+                return result;
+            } catch (error) {
+                console.error(`Error with ${method} ${endpoint}:`, error.message, error.stack);
+                throw error; // Re-throw to be caught by the caller
+            }
+        }
+
+        /**
+         * Updates the dashboard statistics.
+         */
+        async function updateStats() {
+            try {
+                const books = await fetchData('/books');
+                const members = await fetchData('/members');
+                const transactions = await fetchData('/transactions');
+
+                document.getElementById('total-books').textContent = books.length.toLocaleString();
+                document.getElementById('total-members').textContent = members.length.toLocaleString();
+
+                let borrowedBooksCount = 0;
+                books.forEach(book => {
+                    borrowedBooksCount += (book.copies - book.available_copies);
+                });
+                document.getElementById('borrowed-books').textContent = borrowedBooksCount.toLocaleString();
+
+                const overdueBooksCount = transactions.filter(t => t.status === 'Overdue').length;
+                document.getElementById('overdue-books').textContent = overdueBooksCount.toLocaleString();
+
+            } catch (error) {
+                console.error("Error updating stats:", error);
+                addActivity(`Failed to update dashboard statistics.`, 'danger');
+            }
+        }
+
+        /**
+         * Adds an activity log entry.
+         * @param {string} message - The activity message.
+         * @param {string} [type='info'] - Type of activity (e.g., 'info', 'success', 'danger').
+         */
+        function addActivity(message, type = 'info') {
+            if (!activityList) return;
+
+            const now = new Date();
+            const timeAgo = getTimeAgo(now);
+
+            const icons = {
+                'borrowed': 'fa-book-reader',
+                'added': 'fa-book',
+                'registered': 'fa-user-plus',
+                'returned': 'fa-undo',
+                'renewed': 'fa-sync',
+                'paid': 'fa-dollar-sign',
+                'updated': 'fa-edit',
+                'deleted': 'fa-trash',
+                'announced': 'fa-bullhorn', // New icon for announcements
+                'sms': 'fa-sms', // New icon for SMS
+                'info': 'fa-info-circle',
+                'success': 'fa-check-circle',
+                'danger': 'fa-exclamation-triangle'
+            };
+
+            let iconClass = icons[type] || 'fa-info-circle';
+            for (const [key, value] of Object.entries(icons)) {
+                if (message.toLowerCase().includes(key) && key !== type) { // Prioritize specific action icons
+                    iconClass = value;
+                    break;
+                }
+            }
+            
+            const newActivity = document.createElement('li');
+            newActivity.innerHTML = `
+                <i class="fas ${iconClass}"></i>
+                <span>${message}</span>
+                <small>${timeAgo}</small>
+            `;
+
+            activityList.insertBefore(newActivity, activityList.firstChild);
+
+            // Limit to 10 activities
+            if (activityList.children.length > 10) {
+                activityList.removeChild(activityList.lastChild);
+            }
+        }
+
+        /**
+         * Calculates time ago string.
+         * @param {Date} date - The date to calculate from.
+         * @returns {string} - Time ago string.
+         */
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diff = now - date;
+
+            const minute = 60 * 1000;
+            const hour = 60 * minute;
+            const day = 24 * hour;
+
+            if (diff < minute) {
+                return 'just now';
+            } else if (diff < hour) {
+                const minutes = Math.floor(diff / minute);
+                return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+            } else if (diff < day) {
+                const hours = Math.floor(diff / hour);
+                return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+            } else {
+                const days = Math.floor(diff / day);
+                return `${days} day${days > 1 ? 's' : ''} ago`;
+            }
+        }
+
+        /**
+         * Populates a table with data.
+         * @param {string} tableId - ID of the table tbody (e.g., '#books-table tbody').
+         * @param {Array} data - Array of objects to populate.
+         * @param {Function} rowMapper - Function that maps a data object to an HTML table row string.
+         */
+        function populateTable(tableId, data, rowMapper) {
+            const tbody = document.querySelector(tableId);
+            if (!tbody) {
+                console.error(`Table body with selector ${tableId} not found.`);
+                return;
+            }
+            tbody.innerHTML = ''; // Clear existing rows
+            data.forEach(item => {
+                const newRow = tbody.insertRow();
+                newRow.innerHTML = rowMapper(item);
+                addRowEventListeners(newRow); // Attach event listeners to new row
+            });
+            console.log(`Table ${tableId} populated with ${data.length} rows.`);
+        }
+
+        /**
+         * Attaches event listeners to action buttons within a table row.
+         * @param {HTMLElement} row - The table row element.
+         */
+        function addRowEventListeners(row) {
+            // Delete button
+            const deleteBtn = row.querySelector('.delete-btn');
+            if (deleteBtn) {
+                deleteBtn.onclick = async function() {
+                    const rowType = row.closest('table').id;
+                    const id = row.cells[0].textContent;
+                    let endpoint = '';
+                    let itemName = '';
+
+                    if (rowType === 'books-table') {
+                        endpoint = `/books/${id}`;
+                        itemName = `Book "${row.cells[1].textContent}"`;
+                    } else if (rowType === 'members-table') {
+                        endpoint = `/members/${id}`;
+                        itemName = `Member "${row.cells[1].textContent}"`;
+                    } else if (rowType === 'transactions-table') {
+                        endpoint = `/transactions/${id}`; // Assuming a DELETE for transactions
+                        itemName = `Transaction ${row.cells[0].textContent}`;
+                    }
+
+                    showConfirmationModal(`Are you sure you want to delete ${itemName}?`, async () => {
+                        try {
+                            await sendData(endpoint, 'DELETE');
+                            row.remove();
+                            updateStats();
+                            addActivity(`${itemName} was deleted`, 'deleted');
+                            if (rowType === 'books-table') await initializeIssueBookDropdown(); // Refresh dropdown if book deleted
+                            if (rowType === 'members-table') await initializeIssueBookDropdown(); // Refresh dropdown if member deleted
+                            await loadAllData(); // Reload all data to ensure consistency
+                        } catch (error) {
+                            showDynamicModal(`<h3>Error!</h3><p>Error deleting ${itemName}. Error: ${error.message}</p>`, null, true);
+                        }
+                    });
+                };
+            }
+
+            // Edit button (for books and members)
+            const editBtn = row.querySelector('.edit-btn');
+            if (editBtn) {
+                editBtn.onclick = function() {
+                    const rowType = row.closest('table').id;
+                    const cells = row.cells;
+                    let modalContent = '';
+
+                    if (rowType === 'books-table') {
+                        const currentData = {
+                            id: cells[0].textContent,
+                            title: cells[1].textContent,
+                            author: cells[2].textContent,
+                            isbn: cells[3].textContent,
+                            category: cells[4].textContent,
+                            statusText: cells[5].textContent // Contains "X (Available)"
+                        };
+                        // Extract available and total copies from statusText
+                        const matches = currentData.statusText.match(/(\d+)\s*\(Available(?: of (\d+))?/);
+                        const availableCopies = matches ? parseInt(matches[1]) : 0;
+                        const totalCopies = matches && matches[2] ? parseInt(matches[2]) : availableCopies;
+
+                        modalContent = `
+                            <span class="close-modal">&times;</span>
+                            <h2><i class="fas fa-edit"></i> Edit Book</h2>
+                            <form id="edit-book-form">
+                                <div class="form-group">
+                                    <label for="edit-book-title">Title</label>
+                                    <input type="text" id="edit-book-title" value="${currentData.title}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-book-author">Author</label>
+                                    <input type="text" id="edit-book-author" value="${currentData.author}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-book-isbn">ISBN</label>
+                                    <input type="text" id="edit-book-isbn" value="${currentData.isbn}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-book-category">Category</label>
+                                    <select id="edit-book-category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="Fiction" ${currentData.category === 'Fiction' ? 'selected' : ''}>Fiction</option>
+                                        <option value="Non-Fiction" ${currentData.category === 'Non-Fiction' ? 'selected' : ''}>Non-Fiction</option>
+                                        <option value="Science" ${currentData.category === 'Science' ? 'selected' : ''}>Science</option>
+                                        <option value="History" ${currentData.category === 'History' ? 'selected' : ''}>History</option>
+                                        <option value="Mystery & Thriller" ${currentData.category === 'Mystery & Thriller' ? 'selected' : ''}>Mystery & Thriller</option>
+                                        <option value="Fantasy" ${currentData.category === 'Fantasy' ? 'selected' : ''}>Fantasy</option>
+                                        <option value="Biography & Memoir" ${currentData.category === 'Biography & Memoir' ? 'selected' : ''}>Biography & Memoir</option>
+                                        <option value="Manga" ${currentData.category === 'Manga' ? 'selected' : ''}>Manga</option>
+                                        <option value="Young Adult" ${currentData.category === 'Young Adult' ? 'selected' : ''}>Young Adult</option>
+                                        <option value="Children's Books" ${currentData.category === 'Children\'s Books' ? 'selected' : ''}>Children's Books</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-book-copies">Total Copies</label>
+                                    <input type="number" id="edit-book-copies" value="${totalCopies}" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-book-available-copies">Available Copies</label>
+                                    <input type="number" id="edit-book-available-copies" value="${availableCopies}" min="0" required>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="cancel-btn">Cancel</button>
+                                    <button type="submit" class="submit-btn">Save Changes</button>
+                                </div>
+                            </form>
+                        `;
+                        showDynamicModal(modalContent, async (e) => {
+                            e.preventDefault();
+                            const updatedData = {
+                                title: document.getElementById('edit-book-title').value,
+                                author: document.getElementById('edit-book-author').value,
+                                isbn: document.getElementById('edit-book-isbn').value,
+                                category: document.getElementById('edit-book-category').value,
+                                copies: parseInt(document.getElementById('edit-book-copies').value),
+                                available_copies: parseInt(document.getElementById('edit-book-available-copies').value)
+                            };
+                            try {
+                                await sendData(`/books/${currentData.id}`, 'PUT', updatedData);
+                                addActivity(`Book "${updatedData.title}" was updated`, 'updated');
+                                await loadAllData(); // Reload all data to refresh tables
+                                closeDynamicModal();
+                            } catch (error) {
+                                showDynamicModal(`<h3>Error!</h3><p>Error updating book: ${error.message}</p>`, null, true);
+                            }
+                        });
+                    } else if (rowType === 'members-table') {
+                        const currentData = {
+                            id: cells[0].textContent,
+                            name: cells[1].textContent,
+                            email: cells[2].textContent,
+                            phone: cells[3].textContent === '-' ? '' : cells[3].textContent,
+                            membership: cells[4].textContent
+                        };
+                        modalContent = `
+                            <span class="close-modal">&times;</span>
+                            <h2><i class="fas fa-user-edit"></i> Edit Member</h2>
+                            <form id="edit-member-form">
+                                <div class="form-group">
+                                    <label for="edit-member-name">Full Name</label>
+                                    <input type="text" id="edit-member-name" value="${currentData.name}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-member-email">Email</label>
+                                    <input type="email" id="edit-member-email" value="${currentData.email}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-member-phone">Phone</label>
+                                    <input type="tel" id="edit-member-phone" value="${currentData.phone}">
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-member-type">Membership Type</label>
+                                    <select id="edit-member-type" required>
+                                        <option value="Standard" ${currentData.membership === 'Standard' ? 'selected' : ''}>Standard</option>
+                                        <option value="Premium" ${currentData.membership === 'Premium' ? 'selected' : ''}>Premium</option>
+                                        <option value="Student" ${currentData.membership === 'Student' ? 'selected' : ''}>Student</option>
+                                    </select>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="cancel-btn">Cancel</button>
+                                    <button type="submit" class="submit-btn">Save Changes</button>
+                                </div>
+                            </form>
+                        `;
+                        showDynamicModal(modalContent, async (e) => {
+                            e.preventDefault();
+                            const updatedData = {
+                                full_name: document.getElementById('edit-member-name').value,
+                                email: document.getElementById('edit-member-email').value,
+                                phone: document.getElementById('edit-member-phone').value,
+                                membership_type: document.getElementById('edit-member-type').value
+                            };
+                            try {
+                                await sendData(`/members/${currentData.id}`, 'PUT', updatedData);
+                                addActivity(`Member "${updatedData.full_name}" was updated`, 'updated');
+                                await loadAllData(); // Reload all data to refresh tables
+                                closeDynamicModal();
+                            } catch (error) {
+                                showDynamicModal(`<h3>Error!</h3><p>Error updating member: ${error.message}</p>`, null, true);
+                            }
+                        });
+                    }
+                };
+            }
+
+            // Return button (for transactions)
+            const returnBtn = row.querySelector('.return-btn');
+            if (returnBtn) {
+                returnBtn.onclick = async function() {
+                    const transactionId = row.cells[0].textContent;
+                    const bookTitle = row.cells[1].textContent;
+                    const memberName = row.cells[2].textContent;
+                    const returnDate = new Date().toISOString().split('T')[0]; // Current date
+
+                    try {
+                        const result = await sendData(`/transactions/${transactionId}/return`, 'PUT', { return_date: returnDate });
+                        // Updated activity message to display fine in GHS
+                        addActivity(`${memberName} returned "${bookTitle}". Fine: GHS ${result.fine.toFixed(2)}`, 'returned');
+                        await loadAllData(); // Reload all data to refresh tables
+                    } catch (error) {
+                        showDynamicModal(`<h3>Error!</h3><p>Error returning book: ${error.message}</p>`, null, true);
+                    }
+                };
+            }
+
+            // Pay button (for transactions)
+            const payBtn = row.querySelector('.pay-btn');
+            if (payBtn) {
+                payBtn.onclick = async function() {
+                    const transactionId = row.cells[0].textContent;
+                    // Note: The textContent will be "GHS X.XX", so parse it correctly
+                    const currentFineText = row.cells[7].textContent;
+                    const currentFine = parseFloat(currentFineText.replace('GHS ', ''));
+
+                    if (currentFine <= 0) {
+                        showDynamicModal(`<h3>No Fine</h3><p>No fine to pay for this transaction.</p>`, null, true);
+                        return;
+                    }
+
+                    showConfirmationModal(`Are you sure you want to pay the fine of GHS ${currentFine.toFixed(2)} for transaction ${transactionId}?`, async () => {
+                        try {
+                            await sendData(`/transactions/${transactionId}/pay_fine`, 'PUT');
+                            addActivity(`Fine paid for transaction ${transactionId}`, 'paid');
+                            await loadAllData(); // Reload all data to refresh tables
+                        } catch (error) {
+                            showDynamicModal(`<h3>Error!</h3><p>Error paying fine: ${error.message}</p>`, null, true);
+                        }
+                    });
+                };
+            }
+        }
+
+        /**
+         * Displays a dynamic modal with custom content and attaches a submit handler.
+         * @param {string} contentHtml - The HTML content for the modal body.
+         * @param {Function} [onSubmit=null] - The function to call when the form inside the modal is submitted. If null, no form submission.
+         * @param {boolean} [isAlert=false] - If true, displays only an OK button, no cancel.
+         */
+        function showDynamicModal(contentHtml, onSubmit = null, isAlert = false) {
+            let modal = document.getElementById('dynamic-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'dynamic-modal';
+                modal.className = 'modal';
+                document.body.appendChild(modal);
+            }
+            modal.innerHTML = `<div class="modal-content">${contentHtml}</div>`;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent scrolling background
+
+            const form = modal.querySelector('form');
+            if (form && onSubmit) {
+                form.onsubmit = onSubmit;
+            } else if (form) {
+                // If there's a form but no onSubmit, prevent default submission
+                form.addEventListener('submit', (e) => e.preventDefault());
+            }
+
+            const closeBtn = modal.querySelector('.close-modal');
+            if (closeBtn) closeBtn.onclick = closeDynamicModal;
+
+            const cancelBtn = modal.querySelector('.cancel-btn');
+            const submitBtn = modal.querySelector('.submit-btn');
+
+            if (isAlert) {
+                if (cancelBtn) cancelBtn.style.display = 'none';
+                if (submitBtn) {
+                    submitBtn.textContent = 'OK';
+                    submitBtn.onclick = closeDynamicModal;
+                }
+            } else {
+                if (cancelBtn) {
+                    cancelBtn.style.display = '';
+                    cancelBtn.onclick = closeDynamicModal;
+                }
+                // onSubmit handles submitBtn for forms
+            }
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    closeDynamicModal();
+                }
+            };
+        }
+
+        /**
+         * Closes the dynamic modal.
+         */
+        function closeDynamicModal() {
+            const modal = document.getElementById('dynamic-modal');
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto'; // Restore scrolling
+                // Optionally remove modal from DOM to clean up, but re-using is fine too
+                // modal.remove(); 
+            }
+        }
+
+        /**
+         * Shows a confirmation modal instead of native confirm().
+         * @param {string} message - The confirmation message.
+         * @param {Function} onConfirm - Callback function if user confirms.
+         */
+        function showConfirmationModal(message, onConfirm) {
+            const content = `
+                <span class="close-modal">&times;</span>
+                <h2><i class="fas fa-question-circle"></i> Confirm Action</h2>
+                <p>${message}</p>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn">Cancel</button>
+                    <button type="button" class="submit-btn">Confirm</button>
+                </div>
+            `;
+            showDynamicModal(content, null); // No form submission for confirmation
+            document.querySelector('#dynamic-modal .submit-btn').onclick = () => {
+                onConfirm();
+                closeDynamicModal();
+            };
+        }
+
+
+        // --- Data Loading Functions ---
+
+        async function loadBooks() {
+            console.log('Loading books...');
+            const books = await fetchData('/books');
+            populateTable('#books-table tbody', books, (book) => {
+                const statusClass = book.available_copies === 0 ? 'overdue' : (book.available_copies < book.copies ? 'borrowed' : 'available');
+                const statusText = book.available_copies === book.copies ? `${book.copies} (Available)` : `${book.available_copies} (Available of ${book.copies})`;
+                return `
+                    <td>${book.id}</td>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>${book.isbn}</td>
+                    <td>${book.category}</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="action-icon edit-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="action-icon delete-btn" title="Delete"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+            });
+            await initializeIssueBookDropdown(); // Re-initialize dropdown after books load
+        }
+
+        async function loadMembers() {
+            console.log('Loading members...');
+            const members = await fetchData('/members');
+            populateTable('#members-table tbody', members, (member) => {
+                return `
+                    <td>${member.id}</td>
+                    <td>${member.full_name}</td>
+                    <td>${member.email}</td>
+                    <td>${member.phone || '-'}</td>
+                    <td>${member.membership_type}</td>
+                    <td>${member.borrowed_books}</td>
+                    <td>
+                        <button class="action-icon edit-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="action-icon delete-btn" title="Delete"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+            });
+            await initializeIssueBookDropdown(); // Re-initialize dropdown after members load
+        }
+
+        async function loadTransactions() {
+            console.log('Loading transactions...');
+            const transactions = await fetchData('/transactions');
+            populateTable('#transactions-table tbody', transactions, (t) => {
+                let statusClass = '';
+                if (t.status === 'Borrowed') statusClass = 'borrowed';
+                else if (t.status === 'Overdue') statusClass = 'overdue';
+                else if (t.status === 'Returned') statusClass = 'returned';
+
+                const returnDateDisplay = t.return_date ? t.return_date : '-';
+                // Changed fine display to GHS
+                const fineDisplay = `GHS ${t.fine.toFixed(2)}`;
+
+                return `
+                    <td>${t.transaction_id}</td>
+                    <td>${t.book_title}</td>
+                    <td>${t.member_name}</td>
+                    <td>${t.issue_date}</td>
+                    <td>${t.due_date}</td>
+                    <td>${returnDateDisplay}</td>
+                    <td><span class="status ${statusClass}">${t.status}</span></td>
+                    <td>${fineDisplay}</td>
+                    <td>
+                        <button class="action-icon return-btn" title="Return"><i class="fas fa-undo"></i></button>
+                        <button class="action-icon pay-btn" title="Pay Fine"><i class="fas fa-dollar-sign"></i></button>
+                    </td>
+                `;
+            });
+        }
+
+        async function loadAnnouncements() {
+            const announcementList = document.getElementById('announcement-list');
+            if (!announcementList) return;
+
+            try {
+                const announcements = await fetchData('/announcements');
+                announcementList.innerHTML = ''; // Clear existing
+                if (announcements.length === 0) {
+                    announcementList.innerHTML = '<p>No announcements yet.</p>';
+                } else {
+                    announcements.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)); // Sort by newest first
+                    announcements.forEach(announcement => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <strong>${announcement.message}</strong>
+                            <small>${new Date(announcement.timestamp).toLocaleString()}</small>
+                        `;
+                        announcementList.appendChild(li);
+                    });
+                }
+            } catch (error) {
+                console.error("Error loading announcements:", error);
+                announcementList.innerHTML = '<p style="color: var(--accent-color);">Failed to load announcements.</p>';
+            }
+        }
+
+
+        /**
+         * Loads all data for all sections.
+         */
+        async function loadAllData() {
+            console.log('Loading all dashboard data...');
+            await Promise.all([
+                loadBooks(),
+                loadMembers(),
+                loadTransactions(),
+                loadAnnouncements() // Load announcements on dashboard load
+            ]);
+            updateStats(); // Update stats after all data is loaded
+            // Charts are removed, so no call to renderCharts() here
+            console.log('All dashboard data loaded.');
+        }
+
+        // --- Report Generation Functions ---
+
+        async function generateMembersReport() {
+            const members = await fetchData('/members');
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const currentMonthName = monthNames[currentMonth];
+
+            const membersThisMonth = members.filter(member => {
+                if (!member.registration_date) return false;
+                const regDate = new Date(member.registration_date);
+                return regDate.getMonth() === currentMonth && regDate.getFullYear() === currentYear;
+            });
+
+            const reportTitle = `Member Report - ${currentMonthName} ${currentYear}`;
+            const reportContentHtml = `
+                <span class="close-modal">&times;</span>
+                <h2><i class="fas fa-chart-bar"></i> ${reportTitle}</h2>
+                <div class="report-content">
+                    <p>Total members registered: <strong>${members.length}</strong></p>
+                    <p>New members registered this month: <strong>${membersThisMonth.length}</strong></p>
+                </div>
+                <div class="report-download-buttons">
+                    <button id="download-members-pdf"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                    <button id="download-members-excel"><i class="fas fa-file-excel"></i> Download Excel</button>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="submit-btn">OK</button>
+                </div>
+            `;
+            showDynamicModal(reportContentHtml, null); // Not an alert, so no isAlert=true
+
+            document.getElementById('download-members-pdf').onclick = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.setFontSize(18);
+                doc.text(reportTitle, 14, 22);
+                doc.setFontSize(12);
+                doc.text(`Total members registered: ${members.length}`, 14, 32);
+                doc.text(`New members registered this month: ${membersThisMonth.length}`, 14, 39);
+
+                // Prepare data for autoTable
+                const tableColumn = ["ID", "Name", "Email", "Phone", "Registration Date"];
+                const tableRows = [];
+                membersThisMonth.forEach(member => {
+                    const memberData = [
+                        member.id,
+                        member.full_name,
+                        member.email,
+                        member.phone || '-',
+                        member.registration_date
+                    ];
+                    tableRows.push(memberData);
+                });
+
+                // Add a table for new members this month
+                if (tableRows.length > 0) {
+                    doc.setFontSize(14);
+                    doc.text("New Members This Month:", 14, 55);
+                    doc.autoTable(tableColumn, tableRows, { startY: 65 });
+                } else {
+                    doc.text("No new members registered this month.", 14, 55);
+                }
+
+                doc.save(`Member_Report_${currentMonthName}_${currentYear}.pdf`);
+                addActivity(`Downloaded Member Report PDF`, 'info');
+            };
+
+            document.getElementById('download-members-excel').onclick = () => {
+                const ws = XLSX.utils.json_to_sheet(members); // Export all members data
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Members");
+                XLSX.writeFile(wb, `Members_Data_${currentMonthName}_${currentYear}.xlsx`);
+                addActivity(`Downloaded Member Report Excel`, 'info');
+            };
+        }
+
+        async function generateTransactionsReport() {
+            const transactions = await fetchData('/transactions');
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const currentMonthName = monthNames[currentMonth];
+
+            const transactionsThisMonth = transactions.filter(t => {
+                if (!t.issue_date) return false;
+                const issueDate = new Date(t.issue_date);
+                return issueDate.getMonth() === currentMonth && issueDate.getFullYear() === currentYear;
+            });
+
+            const reportTitle = `Transaction Report - ${currentMonthName} ${currentYear}`;
+            const reportContentHtml = `
+                <span class="close-modal">&times;</span>
+                <h2><i class="fas fa-chart-bar"></i> ${reportTitle}</h2>
+                <div class="report-content">
+                    <p>Total transactions recorded: <strong>${transactions.length}</strong></p>
+                    <p>Transactions initiated this month: <strong>${transactionsThisMonth.length}</strong></p>
+                </div>
+                <div class="report-download-buttons">
+                    <button id="download-transactions-pdf"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                    <button id="download-transactions-excel"><i class="fas fa-file-excel"></i> Download Excel</button>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="submit-btn">OK</button>
+                </div>
+            `;
+            showDynamicModal(reportContentHtml, null); // Not an alert, so no isAlert=true
+
+            document.getElementById('download-transactions-pdf').onclick = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.setFontSize(18);
+                doc.text(reportTitle, 14, 22);
+                doc.setFontSize(12);
+                doc.text(`Total transactions recorded: ${transactions.length}`, 14, 32);
+                doc.text(`Transactions initiated this month: ${transactionsThisMonth.length}`, 14, 39);
+
+                // Prepare data for autoTable
+                const tableColumn = ["ID", "Book Title", "Member Name", "Issue Date", "Due Date", "Return Date", "Status", "Fine (GHS)"];
+                const tableRows = [];
+                transactionsThisMonth.forEach(t => {
+                    const transactionData = [
+                        t.transaction_id,
+                        t.book_title,
+                        t.member_name,
+                        t.issue_date,
+                        t.due_date,
+                        t.return_date || '-',
+                        t.status,
+                        t.fine.toFixed(2)
+                    ];
+                    tableRows.push(transactionData);
+                });
+
+                // Add a table for transactions this month
+                if (tableRows.length > 0) {
+                    doc.setFontSize(14);
+                    doc.text("Transactions This Month:", 14, 55);
+                    doc.autoTable(tableColumn, tableRows, { startY: 65 });
+                } else {
+                    doc.text("No transactions initiated this month.", 14, 55);
+                }
+
+                doc.save(`Transaction_Report_${currentMonthName}_${currentYear}.pdf`);
+                addActivity(`Downloaded Transaction Report PDF`, 'info');
+            };
+
+            document.getElementById('download-transactions-excel').onclick = () => {
+                const ws = XLSX.utils.json_to_sheet(transactions); // Export all transactions data
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Transactions");
+                XLSX.writeFile(wb, `Transactions_Data_${currentMonthName}_${currentYear}.xlsx`);
+                addActivity(`Downloaded Transaction Report Excel`, 'info');
+            };
+        }
+
+
+        // --- Navigation and Modal Event Listeners ---
+
+        // Navigation functionality
+        navLinks.forEach(link => {
+            link.addEventListener('click', async function(e) {
+                e.preventDefault();
+                
+                navLinks.forEach(navLink => navLink.classList.remove('active'));
+                contentSections.forEach(section => section.classList.remove('active'));
+                
+                this.classList.add('active');
+                
+                const sectionId = this.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+
+                // Reload data for the active section
+                if (sectionId === 'books') await loadBooks();
+                else if (sectionId === 'members') await loadMembers();
+                else if (sectionId === 'transactions') await loadTransactions();
+                else if (sectionId === 'dashboard') {
+                    await updateStats();
+                    // No charts to render anymore
+                }
+            });
+        });
+
+        // Event listener for the "Add Book" button in Quick Actions
+        if (addBookQuickActionButton) {
+            addBookQuickActionButton.addEventListener('click', () => {
+                modals['add-book'].modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                console.log('Add Book (Quick Action) button clicked.');
+            });
+        }
+
+        // Event listener for the "Add New Book" button next to search bar
+        if (addNewBookButton) {
+            addNewBookButton.addEventListener('click', () => {
+                modals['add-book'].modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                console.log('Add New Book button clicked.');
+            });
+        }
+
+        // Function to open the Issue Book modal
+        const openIssueBookModal = () => {
+            modals['issue-book'].modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            
+            // Initialize issue book dropdown when modal opens
+            initializeIssueBookDropdown();
+            
+            // Set default dates in issue book form
+            if (modals['issue-book'].form) {
+                const issueDateInput = modals['issue-book'].form.querySelector('#issue-date');
+                const dueDateInput = modals['issue-book'].form.querySelector('#due-date');
+                if (issueDateInput && dueDateInput) {
+                    const today = new Date();
+                    const twoWeeksLater = new Date();
+                    twoWeeksLater.setDate(today.getDate() + 14);
+                    issueDateInput.value = today.toISOString().split('T')[0];
+                    dueDateInput.value = twoWeeksLater.toISOString().split('T')[0];
+                }
+            }
+        };
+
+        // Event listener for the "Issue Book" button in Quick Actions
+        if (issueBookQuickActionButton) {
+            issueBookQuickActionButton.addEventListener('click', () => {
+                openIssueBookModal();
+                console.log('Issue Book (Quick Action) button clicked.');
+            });
+        } else {
+            console.log('Issue Book (Quick Action) button not found.');
+        }
+
+        // Event listener for the "Issue Book" button in Transactions section
+        if (issueBookTransactionButton) {
+            issueBookTransactionButton.addEventListener('click', () => {
+                openIssueBookModal();
+                console.log('Issue Book (Transactions) button clicked.');
+            });
+        } else {
+            console.log('Issue Book (Transactions) button not found.');
+        }
+
+        // Event listener for Announcements button
+        if (announcementsBtn) {
+            announcementsBtn.addEventListener('click', () => {
+                modals['announcement'].modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                loadAnnouncements(); // Load past announcements when opening modal
+                console.log('Announcements button clicked.');
+            });
+        }
+
+        // Event listeners for Generate Report buttons
+        if (generateMembersReportBtn) {
+            generateMembersReportBtn.addEventListener('click', generateMembersReport);
+        }
+        if (generateTransactionsReportBtn) {
+            generateTransactionsReportBtn.addEventListener('click', generateTransactionsReport);
+        }
+        
+        // Common close modal logic for all modals
+        Object.keys(modals).forEach(key => {
+            const modal = modals[key];
+            if (modal.modal) { // Ensure modal exists before attaching close listeners
+                const closeModal = () => {
+                    modal.modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                    if (modal.form) modal.form.reset(); // Reset form on close
+                };
+                
+                modal.closeBtn.addEventListener('click', closeModal);
+                if (modal.cancelBtn) modal.cancelBtn.addEventListener('click', closeModal);
+                
+                modal.modal.addEventListener('click', (e) => {
+                    if (e.target === modal.modal) {
+                        closeModal();
+                    }
+                });
+            }
+        });
+
+
+        // Initialize issue book dropdown with available books and members
+        async function initializeIssueBookDropdown() {
+            const issueBookSelect = document.getElementById('issue-book');
+            const issueMemberSelect = document.getElementById('issue-member');
+
+            if (!issueBookSelect || !issueMemberSelect) {
+                console.warn('Issue book or member select dropdowns not found.');
+                return;
+            }
+
+            // Clear existing options except the first one
+            while (issueBookSelect.options.length > 1) { issueBookSelect.remove(1); }
+            while (issueMemberSelect.options.length > 1) { issueMemberSelect.remove(1); }
+
+            // Populate books
+            const books = await fetchData('/books');
+            books.forEach(book => {
+                if (book.available_copies > 0) {
+                    const option = document.createElement('option');
+                    option.value = book.id;
+                    option.textContent = `${book.title} (${book.available_copies} available)`;
+                    issueBookSelect.appendChild(option);
+                }
+            });
+
+            // Populate members
+            const members = await fetchData('/members');
+            members.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member.id;
+                option.textContent = `${member.full_name} (ID: ${member.id})`;
+                issueMemberSelect.appendChild(option);
+            });
+        }
+
+        // --- Form Submissions ---
+
+        // Add Book Form
+        if (modals['add-book'].form) {
+            modals['add-book'].form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const title = document.getElementById('book-title').value;
+                const author = document.getElementById('book-author').value;
+                const isbn = document.getElementById('book-isbn').value;
+                const category = document.getElementById('book-category').value;
+                const publisher = document.getElementById('book-publisher').value;
+                const year = document.getElementById('book-year').value;
+                const copies = parseInt(document.getElementById('book-copies').value) || 1;
+
+                try {
+                    const result = await sendData('/books', 'POST', {
+                        title, author, isbn, category, publisher, year: parseInt(year), copies
+                    });
+                    addActivity(`New book added: "${title}" with ${copies} copies`, 'added');
+                    modals['add-book'].modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                    this.reset();
+                    await loadAllData(); // Reload all data to refresh tables and stats
+                } catch (error) {
+                    showDynamicModal(`<h3>Error!</h3><p>Error adding book: ${error.message}</p>`, null, true);
+                }
+            });
+        }
+
+        // Issue Book Form
+        if (modals['issue-book'].form) {
+            modals['issue-book'].form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const bookId = document.getElementById('issue-book').value;
+                const memberId = document.getElementById('issue-member').value;
+                const issueDate = document.getElementById('issue-date').value;
+                const dueDate = document.getElementById('due-date').value;
+
+                if (!bookId || !memberId) {
+                    showDynamicModal(`<h3>Validation Error</h3><p>Please select both a book and a member.</p>`, null, true);
+                    return;
+                }
+
+                try {
+                    const result = await sendData('/transactions', 'POST', {
+                        book_id: bookId, member_id: memberId, issue_date: issueDate, due_date: dueDate
+                    });
+                    const bookTitle = document.querySelector(`#issue-book option[value="${bookId}"]`).textContent.split('(')[0].trim();
+                    const memberName = document.querySelector(`#issue-member option[value="${memberId}"]`).textContent.split('(ID:')[0].trim();
+                    addActivity(`${memberName} borrowed "${bookTitle}"`, 'borrowed');
+                    modals['issue-book'].modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                    this.reset();
+                    await loadAllData(); // Reload all data to refresh tables and stats
+                } catch (error) {
+                    showDynamicModal(`<h3>Error!</h3><p>Error issuing book: ${error.message}</p>`, null, true);
+                }
+            });
+        }
+
+        // Announcement Form
+        if (modals['announcement'].form) {
+            modals['announcement'].form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const message = document.getElementById('announcement-message').value.trim();
+                const sendSms = document.getElementById('send-sms-checkbox').checked;
+
+                if (!message) {
+                    showDynamicModal(`<h3>Validation Error</h3><p>Announcement message cannot be empty.</p>`, null, true);
+                    return;
+                }
+
+                try {
+                    // Send announcement to backend
+                    await sendData('/announcements', 'POST', { message });
+                    addActivity(`New announcement posted: "${message.substring(0, 50)}..."`, 'announced');
+
+                    // If SMS checkbox is checked, send SMS
+                    if (sendSms) {
+                        try {
+                            await sendData('/send_sms', 'POST', { message });
+                            addActivity(`SMS announcement sent to all members.`, 'sms');
+                        } catch (smsError) {
+                            showDynamicModal(`<h3>SMS Error!</h3><p>Error sending SMS: ${smsError.message}. Please check backend logs.</p>`, null, true);
+                        }
+                    }
+                    
+                    modals['announcement'].modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                    this.reset();
+                    await loadAnnouncements(); // Reload announcements list in modal
+                } catch (error) {
+                    showDynamicModal(`<h3>Error!</h3><p>Error posting announcement: ${error.message}</p>`, null, true);
+                }
+            });
+        }
+
+
+        // --- Search and Filter Functionality (Client-side filtering of loaded data) ---
+
+        function filterTable(tableId, searchTerm) {
+            const rows = document.querySelectorAll(`${tableId} tbody tr`);
+            rows.forEach(row => {
+                const rowText = row.textContent.toLowerCase();
+                row.style.display = rowText.includes(searchTerm.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        // Book Search
+        const bookSearchInput = document.getElementById('book-search');
+        const searchBookBtn = document.getElementById('search-book-btn');
+        if (bookSearchInput && searchBookBtn) {
+            searchBookBtn.addEventListener('click', () => filterTable('#books-table', bookSearchInput.value));
+            bookSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') filterTable('#books-table', bookSearchInput.value);
+            });
+        }
+
+        // Member Search
+        const memberSearchInput = document.getElementById('member-search');
+        const searchMemberBtn = document.getElementById('search-member-btn');
+        if (memberSearchInput && searchMemberBtn) {
+            searchMemberBtn.addEventListener('click', () => filterTable('#members-table', memberSearchInput.value));
+            memberSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') filterTable('#members-table', memberSearchInput.value);
+            });
+        }
+
+        // Transaction Search
+        const transactionSearchInput = document.getElementById('transaction-search');
+        const searchTransactionBtn = document.getElementById('search-transaction-btn');
+        if (transactionSearchInput && searchTransactionBtn) {
+            searchTransactionBtn.addEventListener('click', () => filterTable('#transactions-table', transactionSearchInput.value));
+            transactionSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') filterTable('#transactions-table', transactionSearchInput.value);
+            });
+        }
+
+        // Book Filter
+        const bookFilterSelect = document.getElementById('book-filter');
+        if (bookFilterSelect) {
+            bookFilterSelect.addEventListener('change', async function() {
+                const status = this.value;
+                const books = await fetchData('/books'); // Re-fetch or use cached data
+                const filteredBooks = books.filter(book => {
+                    if (status === 'all') return true;
+                    if (status === 'available') return book.available_copies === book.copies && book.copies > 0;
+                    if (status === 'borrowed') return book.available_copies < book.copies && book.available_copies > 0;
+                    if (status === 'overdue') return book.available_copies === 0 && book.copies > 0; // Assuming 0 available means effectively overdue for all copies
+                    return true;
+                });
+                populateTable('#books-table tbody', filteredBooks, (book) => {
+                    const statusClass = book.available_copies === 0 ? 'overdue' : (book.available_copies < book.copies ? 'borrowed' : 'available');
+                    const statusText = book.available_copies === book.copies ? `${book.copies} (Available)` : `${book.available_copies} (Available of ${book.copies})`;
+                    return `
+                        <td>${book.id}</td>
+                        <td>${book.title}</td>
+                        <td>${book.author}</td>
+                        <td>${book.isbn}</td>
+                        <td>${book.category}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="action-icon edit-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="action-icon delete-btn" title="Delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                });
+            });
+        }
+
+        // Member Filter
+        const memberFilterSelect = document.getElementById('member-filter');
+        if (memberFilterSelect) {
+            memberFilterSelect.addEventListener('change', async function() {
+                const filter = this.value;
+                const members = await fetchData('/members'); // Re-fetch or use cached data
+                const filteredMembers = members.filter(member => {
+                    if (filter === 'all') return true;
+                    if (filter === 'active') return true; // All members from DB are 'active' by default in this setup
+                    if (filter === 'inactive') return false; // No 'inactive' status in current DB schema
+                    if (filter === 'overdue') return member.borrowed_books > 0; // Simple check for now
+                    return true;
+                });
+                populateTable('#members-table tbody', filteredMembers, (member) => {
+                    return `
+                        <td>${member.id}</td>
+                        <td>${member.full_name}</td>
+                        <td>${member.email}</td>
+                        <td>${member.phone || '-'}</td>
+                        <td>${member.membership_type}</td>
+                        <td>${member.borrowed_books}</td>
+                        <td>
+                            <button class="action-icon edit-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="action-icon delete-btn" title="Delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                });
+            });
+        }
+
+        // Transaction Filter
+        const transactionFilterSelect = document.getElementById('transaction-filter');
+        const transactionDateFilterInput = document.getElementById('transaction-date-filter');
+        if (transactionFilterSelect && transactionDateFilterInput) {
+            const applyTransactionFilter = async () => {
+                const statusFilter = transactionFilterSelect.value;
+                const dateFilter = transactionDateFilterInput.value;
+                const transactions = await fetchData('/transactions'); // Re-fetch or use cached data
+
+                const filteredTransactions = transactions.filter(t => {
+                    let matchesStatus = true;
+                    if (statusFilter !== 'all') {
+                        matchesStatus = t.status === statusFilter;
+                    }
+
+                    let matchesDate = true;
+                    if (dateFilter) {
+                        matchesDate = t.issue_date === dateFilter || t.due_date === dateFilter || t.return_date === dateFilter;
+                    }
+                    return matchesStatus && matchesDate;
+                });
+                populateTable('#transactions-table tbody', filteredTransactions, (t) => {
+                    let statusClass = '';
+                    if (t.status === 'Borrowed') statusClass = 'borrowed';
+                    else if (t.status === 'Overdue') statusClass = 'overdue';
+                    else if (t.status === 'Returned') statusClass = 'returned';
+
+                    const returnDateDisplay = t.return_date ? t.return_date : '-';
+                    // Changed fine display to GHS
+                    const fineDisplay = `GHS ${t.fine.toFixed(2)}`;
+
+                    return `
+                        <td>${t.transaction_id}</td>
+                        <td>${t.book_title}</td>
+                        <td>${t.member_name}</td>
+                        <td>${t.issue_date}</td>
+                        <td>${t.due_date}</td>
+                        <td>${returnDateDisplay}</td>
+                        <td><span class="status ${statusClass}">${t.status}</span></td>
+                        <td>${fineDisplay}</td>
+                        <td>
+                            <button class="action-icon return-btn" title="Return"><i class="fas fa-undo"></i></button>
+                            <button class="action-icon pay-btn" title="Pay Fine"><i class="fas fa-dollar-sign"></i></button>
+                        </td>
+                    `;
+                });
+            };
+            transactionFilterSelect.addEventListener('change', applyTransactionFilter);
+            transactionDateFilterInput.addEventListener('change', applyTransactionFilter);
+        }
+
+        // --- Initial Load ---
+        loadAllData();
+
+        // Logout functionality
+        document.querySelector('.fa-sign-out-alt').closest('a').addEventListener('click', (e) => {
+            e.preventDefault();
+            // In a real app, this would involve clearing session/token on the server
+            sessionStorage.removeItem('adminAuthenticated'); // Clear client-side flag
+            // Use replace to prevent going back to admin dashboard via browser history
+            window.location.replace('index.html');
+        });
+    });
+    </script>
+</body>
+</html>
